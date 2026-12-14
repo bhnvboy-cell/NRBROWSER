@@ -2,6 +2,10 @@
 
 A fast, privacy-first, Chromium-based desktop web browser built with **Electron** and **TypeScript**, featuring a signature **Neo-Planet** interface, built-in security shields, an IDM-style multi-segment download manager, and 7 Light & Dark themes.
 
+👉 **Download Windows Installer (`NR-BROWSER-Setup.exe`) & Portable `.exe`**: [GitHub Releases](https://github.com/bhnvboy-cell/NRBROWSER/releases)
+
+![NR BROWSER Screenshot](docs/screenshot.png)
+
 ---
 
 ## Key Features

@@ -1,9 +1,13 @@
-name: Build NR BROWSER
+name: Build & Release NR BROWSER
 
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-windows:
@@ -22,6 +26,14 @@ jobs:
           path: |
             release/NR-BROWSER-Setup.exe
             release/NR-BROWSER-Portable.exe
+      - name: Attach Windows installers to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release/NR-BROWSER-Setup.exe
+            release/NR-BROWSER-Portable.exe
 
   build-linux:
     runs-on: ubuntu-latest
@@ -37,5 +49,13 @@ jobs:
         with:
           name: nr-browser-linux
           path: |
+            release/nr-browser_amd64.deb
+            release/NR-BROWSER-x86_64.AppImage
+      - name: Attach Linux packages to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
             release/nr-browser_amd64.deb
             release/NR-BROWSER-x86_64.AppImage
