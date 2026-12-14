@@ -2,6 +2,8 @@
   "name": "nr-browser",
   "version": "0.1.0",
   "description": "NR BROWSER - Chromium-based browser built with Electron and TypeScript",
+  "author": "bhnvboy-cell",
+  "license": "MIT",
   "main": "dist/main/main.js",
   "scripts": {
     "build": "tsc && tsc -p tsconfig.renderer.json && node -e \"const fs=require('fs'),p=require('path');fs.mkdirSync('dist/renderer',{recursive:true});for(const f of ['index.html','styles.css','pages.html','pages.css','notes.html','palette.html'])fs.copyFileSync(p.join('src/renderer',f),p.join('dist/renderer',f));for(const js of ['app.js','pages.js']){const fp=p.join('dist/renderer',js);fs.writeFileSync(fp,'(() => {\\n'+fs.readFileSync(fp,'utf8').replace(/\\n?export\\s*\\{\\s*\\};\\s*$/,'\\n')+'})();\\n')}\"",

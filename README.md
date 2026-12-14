@@ -125,3 +125,9 @@ src/
 └── shared/
     └── types.ts       # Shared TypeScript interfaces
 ```
+
+---
+
+## License
+
+Licensed under the [MIT License](LICENSE).
