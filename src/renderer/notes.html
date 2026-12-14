@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';" />
+  <title>Quick Notes</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%; background: #121620; color: #e8eaed;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px; border-left: 1px solid rgba(79, 195, 247, 0.22);
+      display: flex; flex-direction: column;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; background: #1b2130; border-bottom: 1px solid rgba(79, 195, 247, 0.14);
+    }
+    header h2 { margin: 0; font-size: 13px; letter-spacing: 0.8px; color: #64ffda; font-weight: 600; }
+    .hdr-actions { display: flex; gap: 6px; }
+    button {
+      padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(79, 195, 247, 0.22);
+      background: rgba(14, 18, 26, 0.7); color: #cfd8dc; font-size: 11px; cursor: pointer;
+    }
+    button:hover { border-color: #64ffda; color: #64ffda; }
+    button.danger:hover { border-color: #f28b82; color: #f28b82; }
+    #note-list {
+      display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto;
+      border-bottom: 1px solid rgba(255,255,255,0.06); scrollbar-width: none;
+    }
+    .note-pill {
+      padding: 4px 10px; border-radius: 12px; background: #1b2130; color: #9aa0a6;
+      white-space: nowrap; cursor: pointer; font-size: 11px; border: 1px solid transparent;
+    }
+    .note-pill.active { background: rgba(79, 195, 247, 0.18); color: #64ffda; border-color: rgba(100, 255, 218, 0.4); }
+    #editor { flex: 1; display: flex; flex-direction: column; padding: 10px; gap: 8px; }
+    #title {
+      width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(79, 195, 247, 0.18);
+      background: #0e121a; color: #e8eaed; font-size: 13px; font-weight: 600; outline: none;
+    }
+    #content {
+      flex: 1; width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(79, 195, 247, 0.14);
+      background: #0e121a; color: #e8eaed; font-size: 13px; line-height: 1.5; resize: none; outline: none;
+      font-family: inherit;
+    }
+    #title:focus, #content:focus { border-color: #4fc3f7; }
+    footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 12px 10px; font-size: 11px; color: #78909c;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>&#x2726; Quick Notes</h2>
+    <div class="hdr-actions">
+      <button id="btn-new" title="New note">+ New</button>
+      <button id="btn-link" title="Insert current tab URL">+ Link</button>
+      <button id="btn-close" title="Close sidebar">&#x2715;</button>
+    </div>
+  </header>
+  <div id="note-list"></div>
+  <div id="editor">
+    <input id="title" type="text" placeholder="Note title..." />
+    <textarea id="content" placeholder="Jot down ideas, links, or reminders... (saved locally)"></textarea>
+  </div>
+  <footer>
+    <span id="status">Saved locally</span>
+    <button id="btn-del" class="danger">Delete</button>
+  </footer>
+  <script>
+    const api = window.nrOverlay;
+    const listEl = document.getElementById('note-list');
+    const titleEl = document.getElementById('title');
+    const contentEl = document.getElementById('content');
+    const statusEl = document.getElementById('status');
+    let notes = [];
+    let currentId = null;
+    let saveTimer = null;
+
+    function renderList() {
+      listEl.innerHTML = '';
+      for (const n of notes) {
+        const pill = document.createElement('div');
+        pill.className = 'note-pill' + (n.id === currentId ? ' active' : '');
+        pill.textContent = n.title || 'Untitled';
+        pill.onclick = () => selectNote(n.id);
+        listEl.appendChild(pill);
+      }
+    }
+
+    function selectNote(id) {
+      currentId = id;
+      const n = notes.find((x) => x.id === id);
+      titleEl.value = n ? n.title : '';
+      contentEl.value = n ? n.content : '';
+      renderList();
+    }
+
+    function scheduleSave() {
+      if (currentId === null) return;
+      statusEl.textContent = 'Saving...';
+      const n = notes.find((x) => x.id === currentId);
+      if (n) { n.title = titleEl.value || 'Untitled Note'; n.content = contentEl.value; }
+      renderList();
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        await api.updateNote(currentId, titleEl.value || 'Untitled Note', contentEl.value);
+        statusEl.textContent = 'Saved locally';
+      }, 250);
+    }
+
+    async function load() {
+      notes = await api.getNotes();
+      if (notes.length === 0) {
+        const created = await api.createNote();
+        notes = [created];
+      }
+      selectNote(notes[0].id);
+    }
+
+    titleEl.addEventListener('input', scheduleSave);
+    contentEl.addEventListener('input', scheduleSave);
+    document.getElementById('btn-new').onclick = async () => {
+      const created = await api.createNote();
+      notes.unshift(created);
+      selectNote(created.id);
+      titleEl.focus();
+    };
+    document.getElementById('btn-link').onclick = async () => {
+      const info = await api.getActivePageInfo();
+      if (info && info.url) {
+        const line = (info.title ? info.title + '\n' : '') + info.url + '\n';
+        contentEl.value = (contentEl.value ? contentEl.value + '\n' : '') + line;
+        scheduleSave();
+      }
+    };
+    document.getElementById('btn-del').onclick = async () => {
+      if (currentId === null) return;
+      await api.deleteNote(currentId);
+      notes = notes.filter((n) => n.id !== currentId);
+      if (notes.length === 0) notes = [await api.createNote()];
+      selectNote(notes[0].id);
+    };
+    document.getElementById('btn-close').onclick = () => api.closeNotes();
+    load();
+  </script>
+</body>
+</html>

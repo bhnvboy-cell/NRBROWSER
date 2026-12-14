@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: http: data:; style-src 'self' 'unsafe-inline';" />
+  <title>NR BROWSER</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="titlebar">
+    <select id="workspace-select" title="Switch Galaxy Workspace"></select>
+    <span id="incognito-badge" hidden>Incognito</span>
+    <div id="tabs"></div>
+    <button id="new-tab" title="New tab (Ctrl+T)">+</button>
+    <div class="drag-spacer"></div>
+    <div id="win-controls">
+      <button id="win-min" title="Minimize">&#x2013;</button>
+      <button id="win-max" title="Maximize">&#x25A1;</button>
+      <button id="win-close" class="close" title="Close">&#x2715;</button>
+    </div>
+  </div>
+  <div id="toolbar">
+    <button id="toolbar-earth" title="Neo-Planet — Connected">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <defs>
+          <clipPath id="tb-earth-clip"><circle cx="18" cy="18" r="10.5"/></clipPath>
+          <radialGradient id="tb-ocean-normal" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#64ffda"/>
+            <stop offset="50%" stop-color="#1a73e8"/>
+            <stop offset="100%" stop-color="#0a1f44"/>
+          </radialGradient>
+          <radialGradient id="tb-ocean-red" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ff8a80"/>
+            <stop offset="55%" stop-color="#e53935"/>
+            <stop offset="100%" stop-color="#6a0000"/>
+          </radialGradient>
+        </defs>
+        <ellipse class="tb-planet-ring-back" cx="18" cy="18" rx="16" ry="5" transform="rotate(-22 18 18)" fill="none" stroke-width="1.3"/>
+        <circle class="tb-ocean-base" cx="18" cy="18" r="10.5" fill="url(#tb-ocean-normal)"/>
+        <circle class="tb-ocean-alert" cx="18" cy="18" r="10.5" fill="url(#tb-ocean-red)"/>
+        <g clip-path="url(#tb-earth-clip)">
+          <g class="tb-earth-land">
+            <path d="M5 13q4-3 8 0t3 6q-3 3-7 2t-4-8zM20 10q5-2 8 3t-2 7q-4 2-6-2t0-8zM12 22q4-2 6 3t-2 5q-4 0-5-3t1-5z"/>
+            <path d="M37 13q4-3 8 0t3 6q-3 3-7 2t-4-8zM52 10q5-2 8 3t-2 7q-4 2-6-2t0-8zM44 22q4-2 6 3t-2 5q-4 0-5-3t1-5z"/>
+          </g>
+          <ellipse cx="14.5" cy="13.5" rx="5" ry="2.6" fill="#ffffff" opacity="0.22"/>
+        </g>
+        <circle class="tb-earth-ring" cx="18" cy="18" r="10.5" fill="none" stroke-width="1"/>
+        <path class="tb-planet-ring-front" d="M3.2 24.2 A16 5 -22 0 0 32.8 11.8" fill="none" stroke-width="1.5" stroke-linecap="round"/>
+        <g class="tb-earth-orbit">
+          <circle class="tb-orbit-dot" cx="18" cy="3" r="1.8"/>
+        </g>
+      </svg>
+    </button>
+    <form id="omnibox-form">
+      <span id="security-icon" title="Connection security"></span>
+      <input id="omnibox" type="text" spellcheck="false" autocomplete="off" placeholder="Search the cosmos or enter a URL" />
+      <button id="btn-pwa" type="button" hidden title="Install app"><svg viewBox="0 0 20 20"><path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 15h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="btn-passwords" type="button" title="Saved passwords"><svg viewBox="0 0 20 20"><circle cx="7" cy="10" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10H17m-2.5 0v2.5M17 10v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <button id="btn-bookmark" type="button" title="Bookmark this tab (Ctrl+D)">&#x2606;</button>
+    </form>
+    <div id="nav-pill">
+      <button id="btn-back" title="Back (Alt+Left)"><svg viewBox="0 0 20 20"><path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="btn-forward" title="Forward (Alt+Right)"><svg viewBox="0 0 20 20"><path d="M7.5 4.5L13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="btn-reload" title="Reload (Ctrl+R)"><svg viewBox="0 0 20 20"><path d="M15.5 10a5.5 5.5 0 1 1-1.4-3.7M15.5 4v3h-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div id="neo-dock">
+      <button id="btn-palette" class="neo-btn" title="Command Palette (Ctrl+K)"><svg viewBox="0 0 20 20"><path d="M9.5 3a6.5 6.5 0 1 0 4.2 11.4l3.1 3.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M9.5 6.5v6M6.5 9.5h6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+      <button id="btn-split" class="neo-btn" title="Split-Screen / Dual Orbit (Ctrl+\)"><svg viewBox="0 0 20 20"><rect x="2.8" y="3.8" width="14.4" height="12.4" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 4v12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      <button id="btn-notes" class="neo-btn" title="Quick Notes Sidebar (Ctrl+Shift+M)"><svg viewBox="0 0 20 20"><path d="M5 3.5h10a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 15V5A1.5 1.5 0 0 1 5 3.5z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 7.5h7M6.5 10.5h7M6.5 13.5h4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+      <button id="btn-bookmarks-page" class="neo-btn" title="Bookmarks (Ctrl+Shift+O)"><svg viewBox="0 0 20 20"><path d="M10 2.5l2.3 4.7 5.2.7-3.8 3.6.9 5.2L10 14.2 5.4 16.7l.9-5.2-3.8-3.6 5.2-.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button id="btn-history" class="neo-btn" title="History (Ctrl+H)"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6.2V10l2.8 1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <button id="btn-downloads" class="neo-btn" title="Downloads (Ctrl+J)"><svg viewBox="0 0 20 20"><path d="M10 3.5v8.5m0 0l-3.2-3.2M10 12l3.2-3.2M4.5 15.5h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="btn-incognito" class="neo-btn neo-violet" title="New Incognito Window (Ctrl+Shift+N)"><svg viewBox="0 0 20 20"><path d="M3 11.5h14M5.5 11.5l1.3-5.2h6.4l1.3 5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7.2" cy="14.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12.8" cy="14.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+      <button id="btn-theme" class="neo-btn" title="Switch Theme (Light / Dark / Orbits)"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+      <button id="btn-pip" class="neo-btn" title="Picture-in-Picture (Alt+P)"><svg viewBox="0 0 20 20"><rect x="2.8" y="4" width="14.4" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="10.2" y="9.5" width="5.2" height="4.5" rx="1" fill="currentColor"/></svg></button>
+    </div>
+    <button id="btn-shield" title="Trackers blocked (Settings)">&#x1F6E1; 0</button>
+    <button id="btn-zoom" hidden title="Reset zoom (Ctrl+0)">100%</button>
+    <button id="btn-menu" title="Menu"><svg viewBox="0 0 20 20"><circle cx="10" cy="4.5" r="1.4" fill="currentColor"/><circle cx="10" cy="10" r="1.4" fill="currentColor"/><circle cx="10" cy="15.5" r="1.4" fill="currentColor"/></svg></button>
+    <div id="load-progress"><div id="load-progress-bar"></div></div>
+  </div>
+  <div id="bookmarks-bar" hidden></div>
+  <div id="findbar" hidden>
+    <input id="find-input" type="text" placeholder="Find in page..." />
+    <span id="find-count">0/0</span>
+    <button id="find-prev" title="Previous">&#x25B2;</button>
+    <button id="find-next" title="Next">&#x25BC;</button>
+    <button id="find-close" title="Close (Esc)">&#x2715;</button>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

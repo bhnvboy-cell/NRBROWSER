@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';" />
+  <title>Command Palette</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%; background: #141926; color: #e8eaed;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px; border: 1px solid rgba(100, 255, 218, 0.35); border-radius: 12px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .top {
+      display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+      background: #1b2234; border-bottom: 1px solid rgba(79, 195, 247, 0.16);
+    }
+    .top span { color: #64ffda; font-size: 14px; }
+    #q {
+      flex: 1; border: none; background: transparent; color: #e8eaed;
+      font-size: 14px; outline: none;
+    }
+    .hint { font-size: 11px; color: #78909c; }
+    #results { flex: 1; overflow-y: auto; padding: 6px; }
+    .item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .item:hover, .item.selected { background: rgba(79, 195, 247, 0.16); }
+    .item-main { min-width: 0; flex: 1; }
+    .item-title { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-sub { font-size: 11px; color: #90a4ae; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge {
+      font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 10px;
+      text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0;
+    }
+    .badge.tab { background: rgba(79, 195, 247, 0.2); color: #4fc3f7; }
+    .badge.workspace { background: rgba(179, 136, 255, 0.2); color: #ce93d8; }
+    .badge.command { background: rgba(100, 255, 218, 0.2); color: #64ffda; }
+    .badge.bookmark { background: rgba(253, 214, 99, 0.2); color: #fdd663; }
+    .badge.history { background: rgba(255, 255, 255, 0.1); color: #b0bec5; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <span>&#x2726;</span>
+    <input id="q" type="text" placeholder="Jump to tab, galaxy, bookmark, or command..." autocomplete="off" spellcheck="false" />
+    <span class="hint">Esc</span>
+  </div>
+  <div id="results"></div>
+  <script>
+    const api = window.nrOverlay;
+    const input = document.getElementById('q');
+    const resultsEl = document.getElementById('results');
+    let items = [];
+    let selected = 0;
+
+    function render() {
+      resultsEl.innerHTML = '';
+      items.forEach((it, idx) => {
+        const row = document.createElement('div');
+        row.className = 'item' + (idx === selected ? ' selected' : '');
+        const main = document.createElement('div');
+        main.className = 'item-main';
+        const t = document.createElement('div');
+        t.className = 'item-title';
+        t.textContent = it.title;
+        const s = document.createElement('div');
+        s.className = 'item-sub';
+        s.textContent = it.subtitle;
+        main.append(t, s);
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + it.kind;
+        badge.textContent = it.kind === 'workspace' ? 'Galaxy' : it.kind;
+        row.append(main, badge);
+        row.onclick = () => api.runPaletteItem(it);
+        resultsEl.appendChild(row);
+      });
+    }
+
+    async function refresh() {
+      items = await api.queryPalette(input.value);
+      selected = 0;
+      render();
+    }
+
+    window.focusPalette = () => {
+      input.value = '';
+      input.focus();
+      refresh();
+    };
+
+    input.addEventListener('input', refresh);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); api.closePalette(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); selected = Math.min(items.length - 1, selected + 1); render(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); selected = Math.max(0, selected - 1); render(); }
+      else if (e.key === 'Enter' && items[selected]) { e.preventDefault(); api.runPaletteItem(items[selected]); }
+    });
+
+    window.focusPalette();
+  </script>
+</body>
+</html>
